@@ -1,0 +1,49 @@
+FROM node:20-alpine AS endorse-be
+WORKDIR /app
+COPY 01-traductor-endosos/backend/package*.json ./
+RUN npm ci
+COPY 01-traductor-endosos/backend/tsconfig.json ./
+COPY 01-traductor-endosos/backend/src ./src
+RUN npm run build && npm prune --omit=dev
+
+FROM node:20-alpine AS endorse-fe
+WORKDIR /app
+COPY 01-traductor-endosos/frontend/package*.json ./
+RUN npm ci
+COPY 01-traductor-endosos/frontend ./
+RUN VITE_API_URL="" npm run build
+
+FROM golang:1.22-alpine AS routes-be
+WORKDIR /app
+COPY 02-rutas-optimas/backend/go.mod ./
+COPY 02-rutas-optimas/backend ./
+RUN go mod tidy && CGO_ENABLED=0 GOOS=linux go build -o server ./cmd/server
+
+FROM node:20-alpine AS routes-fe
+WORKDIR /app
+COPY 02-rutas-optimas/frontend/package*.json ./
+RUN npm install
+COPY 02-rutas-optimas/frontend ./
+RUN VITE_API_URL="" npm run build
+
+FROM nginx:alpine
+RUN apk add --no-cache nodejs
+WORKDIR /app
+
+COPY --from=endorse-be /app/dist ./endorse-backend/dist
+COPY --from=endorse-be /app/node_modules ./endorse-backend/node_modules
+COPY --from=routes-be /app/server ./routes-backend/server
+
+COPY index.html docs.html /usr/share/nginx/html/
+COPY 01-traductor-endosos/docs /usr/share/nginx/html/01-traductor-endosos/docs
+COPY 02-rutas-optimas/docs /usr/share/nginx/html/02-rutas-optimas/docs
+COPY 03-arquitectura-prestamos /usr/share/nginx/html/03-arquitectura-prestamos
+COPY --from=endorse-fe /app/dist /usr/share/nginx/endorse
+COPY --from=routes-fe /app/dist /usr/share/nginx/routes
+
+COPY nginx.allinone.conf /etc/nginx/conf.d/default.conf
+COPY start.sh /start.sh
+RUN chmod +x /start.sh
+
+EXPOSE 80
+CMD ["/start.sh"]
