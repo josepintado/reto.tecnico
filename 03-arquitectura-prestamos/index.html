@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arquitectura TO-BE - Préstamos de Renta Particular</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../index.html" class="text-sm text-slate-500 hover:text-slate-800 font-medium">← Volver al Portal</a>
+        <span class="text-slate-300">|</span>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">Arquitectura TO-BE: Préstamos de Renta Particular</h1>
+          <p class="text-xs text-slate-500">Flujo asíncrono e idempotente para eliminar duplicidad en VMWARE INARI</p>
+        </div>
+      </div>
+      <a
+        href="./arquitectura-to-be-prestamos.drawio"
+        download
+        class="text-xs px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors"
+      >
+        Descargar .drawio
+      </a>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6 space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-auto">
+        <h2 class="text-sm font-semibold text-slate-700 mb-4">Diagrama de Arquitectura TO-BE (GCP + On-Premise)</h2>
+        <div class="mermaid flex justify-center">
+flowchart TB
+    Cliente(["Cliente Renta Particular"]) -->|HTTPS| FE["zona-segura-frontend\n(Cloud Run)\nGenera Idempotency-Key"]
+    FE -->|"POST + Idempotency-Key\n(Respuesta 202 Accepted)"| BE["zona-segura-backend\n(Cloud Run - Node)\nValida Idempotencia"]
+
+    subgraph GCP["Google Cloud Platform (INTERSEGURO-ZONA-PRIVADA)"]
+        FE
+        BE
+        BE -->|"Lock / Estado\nUNIQUE(idempotency_key)"| DB[("portal-db\n(Cloud SQL)")]
+        BE -->|Encola| Q["Cloud Tasks / Pub/Sub\n(Cola + Rate Limiting)"]
+        Q -.->|Max retries| DLQ["Dead Letter Queue (DLQ)\n+ Alertas"]
+        Q -->|Dispatch controlado| W["disbursement-worker\n(Cloud Run)\nCircuit Breaker + Backoff"]
+        W -.->|Actualiza COMPLETED| DB
+    end
+
+    subgraph OnPrem["IS-VCE (On-Premise / VMWARE INARI)"]
+        ADM["admwr-api\nProcesa Desembolso"]
+    end
+
+    W -->|"Serverless VPC Access + VPN"| ADM
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <h3 class="text-xs font-bold text-emerald-700 uppercase">Escalabilidad</h3>
+          <p class="text-xs text-slate-600 mt-1">Cloud Run y Cloud Tasks escalan automáticamente según demanda.</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <h3 class="text-xs font-bold text-emerald-700 uppercase">Resiliencia</h3>
+          <p class="text-xs text-slate-600 mt-1">Circuit Breaker, Exponential Backoff y Dead Letter Queue (DLQ).</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <h3 class="text-xs font-bold text-emerald-700 uppercase">Concurrencia</h3>
+          <p class="text-xs text-slate-600 mt-1">Idempotency-Key con UNIQUE constraint en portal-db y rate limiting.</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <h3 class="text-xs font-bold text-emerald-700 uppercase">Seguridad</h3>
+          <p class="text-xs text-slate-600 mt-1">JWT/OIDC, Serverless VPC Access + VPN hacia on-premise e IAM.</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <h3 class="text-xs font-bold text-emerald-700 uppercase">Costo</h3>
+          <p class="text-xs text-slate-600 mt-1">100% serverless en GCP (pago por uso) reutilizando portal-db.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

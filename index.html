@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reto Técnico Interseguro - Technical Lead</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 text-xs font-semibold tracking-wide text-blue-700 bg-blue-50 rounded-full mb-2">
+            Interseguro · Technical Lead
+          </span>
+          <h1 class="text-2xl font-bold text-slate-900">Portal de Proyectos — Iniciativa Evolution</h1>
+          <p class="text-sm text-slate-500 mt-1">Acceso centralizado a los 3 entregables del reto técnico</p>
+        </div>
+        <div class="text-xs text-slate-500 bg-slate-100 px-3.5 py-2 rounded-lg border border-slate-200">
+          Credenciales demo: <code class="font-semibold text-slate-800">admin</code> / <code class="font-semibold text-slate-800">interseguro2026</code>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Proyecto 1 -->
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="h-10 w-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center">01</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">Node + Hapi + React</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Traductor de Endosos</h2>
+            <p class="text-sm text-slate-600 mt-2">
+              API en capas que transforma un JSON plano en el JSON estructurado del core usando plantillas dinámicas en PostgreSQL.
+            </p>
+            <ul class="mt-4 space-y-1.5 text-xs text-slate-500">
+              <li>• Puerto Frontend: <code>5173</code> · API: <code>3000</code></li>
+              <li>• JWT en cookie <code>HttpOnly</code> + Headers A+</li>
+              <li>• Pruebas unitarias con Jest (100% cobertura)</li>
+            </ul>
+          </div>
+          <div class="mt-6 space-y-2">
+            <a
+              href="http://localhost:5173"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block text-center w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors"
+            >
+              Abrir Traductor de Endosos →
+            </a>
+            <div class="flex flex-wrap gap-2 justify-center text-xs pt-1">
+              <a href="./docs.html?file=./01-traductor-endosos/docs/01-modelo-bd.md&title=Modelo+de+BD+(ER)" class="text-blue-600 hover:underline">Doc: Modelo BD</a>
+              <span class="text-slate-300">·</span>
+              <a href="./docs.html?file=./01-traductor-endosos/docs/02-arquitectura-backend.md&title=Arquitectura+Backend" class="text-blue-600 hover:underline">Doc: Backend</a>
+              <span class="text-slate-300">·</span>
+              <a href="./docs.html?file=./01-traductor-endosos/docs/03-frontend-y-docker.md&title=Frontend+y+Docker" class="text-blue-600 hover:underline">Doc: Frontend</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Proyecto 2 -->
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="h-10 w-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center">02</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Golang + Dijkstra</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Rutas Óptimas (Grúas)</h2>
+            <p class="text-sm text-slate-600 mt-2">
+              Servicio en Golang que calcula la base de grúa más cercana y la ruta más corta ante un siniestro usando Dijkstra.
+            </p>
+            <ul class="mt-4 space-y-1.5 text-xs text-slate-500">
+              <li>• Puerto Frontend: <code>5174</code> · API: <code>8080</code></li>
+              <li>• JWT en cookie <code>HttpOnly</code> + Headers A+</li>
+              <li>• Pruebas unitarias en Go (<code>go test</code>)</li>
+            </ul>
+          </div>
+          <div class="mt-6 space-y-2">
+            <a
+              href="http://localhost:5174"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block text-center w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors"
+            >
+              Abrir Rutas Óptimas →
+            </a>
+            <div class="flex justify-center text-xs pt-1">
+              <a href="./docs.html?file=./02-rutas-optimas/docs/01-arquitectura-y-dijkstra.md&title=Arquitectura+y+Dijkstra" class="text-indigo-600 hover:underline">Doc: Arquitectura y Dijkstra</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Proyecto 3 -->
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="h-10 w-10 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center">03</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Arquitectura GCP</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Préstamos Renta Particular</h2>
+            <p class="text-sm text-slate-600 mt-2">
+              Diseño TO-BE asíncrono e idempotente para eliminar desembolsos duplicados y desacoplar la latencia de VMWARE INARI.
+            </p>
+            <ul class="mt-4 space-y-1.5 text-xs text-slate-500">
+              <li>• <code>Idempotency-Key</code> + <code>202 Accepted</code></li>
+              <li>• Cloud Tasks / Pub/Sub + Circuit Breaker + DLQ</li>
+              <li>• Diagrama editable en <code>draw.io</code></li>
+            </ul>
+          </div>
+          <div class="mt-6 space-y-2">
+            <a
+              href="./03-arquitectura-prestamos/index.html"
+              class="block text-center w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition-colors"
+            >
+              Ver Diagrama TO-BE →
+            </a>
+            <div class="flex justify-center text-xs pt-1">
+              <a href="./docs.html?file=./03-arquitectura-prestamos/docs/01-arquitectura-to-be.md&title=Arquitectura+TO-BE" class="text-emerald-600 hover:underline">Doc: Arquitectura TO-BE</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

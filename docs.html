@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Documentación - Reto Técnico Interseguro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+      window.mermaid = mermaid;
+      mermaid.initialize({ startOnLoad: false, theme: 'default' });
+    </script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="text-sm text-slate-500 hover:text-slate-800 font-medium">← Volver al Portal</a>
+        <span class="text-slate-300">|</span>
+        <h1 id="doc-title" class="text-base font-bold text-slate-900">Documentación Técnica</h1>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-6">
+      <article id="content" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 prose prose-slate max-w-none">
+        Cargando documentación...
+      </article>
+    </main>
+
+    <style>
+      #content h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 1rem; color: #0f172a; }
+      #content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.75rem; margin-bottom: 0.75rem; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.25rem; }
+      #content h3 { font-size: 1.05rem; font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; color: #334155; }
+      #content p { margin-bottom: 0.75rem; line-height: 1.65; color: #334155; }
+      #content ul, #content ol { margin-left: 1.5rem; margin-bottom: 0.75rem; list-style: disc; }
+      #content pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem; font-size: 0.85rem; }
+      #content code { background: #f1f5f9; color: #0f172a; padding: 0.15rem 0.35rem; border-radius: 0.25rem; font-size: 0.85em; }
+      #content pre code { background: transparent; color: inherit; padding: 0; }
+      #content table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.9rem; }
+      #content th, #content td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; text-align: left; }
+      #content th { background: #f8fafc; font-weight: 600; }
+    </style>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const file = params.get('file');
+      const title = params.get('title');
+      if (title) document.getElementById('doc-title').textContent = title;
+
+      if (!file) {
+        document.getElementById('content').innerHTML = '<p class="text-red-600">No se especificó ningún archivo de documentación.</p>';
+      } else {
+        fetch(file)
+          .then((r) => {
+            if (!r.ok) throw new Error('No se pudo cargar el archivo');
+            return r.text();
+          })
+          .then(async (md) => {
+            const container = document.getElementById('content');
+            container.innerHTML = marked.parse(md);
+            const mermaidBlocks = container.querySelectorAll('pre code.language-mermaid');
+            for (const block of mermaidBlocks) {
+              const div = document.createElement('div');
+              div.className = 'mermaid flex justify-center my-4';
+              div.textContent = block.textContent;
+              block.parentElement.replaceWith(div);
+            }
+            if (window.mermaid && mermaidBlocks.length > 0) {
+              await window.mermaid.run();
+            }
+          })
+          .catch((err) => {
+            document.getElementById('content').innerHTML = `<p class="text-red-600">${err.message}</p>`;
+          });
+      }
+    </script>
+  </body>
+</html>

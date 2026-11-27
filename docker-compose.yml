@@ -1,0 +1,72 @@
+services:
+  portal:
+    image: nginx:alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./docs.html:/usr/share/nginx/html/docs.html:ro
+      - ./01-traductor-endosos/docs:/usr/share/nginx/html/01-traductor-endosos/docs:ro
+      - ./02-rutas-optimas/docs:/usr/share/nginx/html/02-rutas-optimas/docs:ro
+      - ./03-arquitectura-prestamos:/usr/share/nginx/html/03-arquitectura-prestamos:ro
+
+  endorse-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: endorse_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - endorse_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  endorse-backend:
+    build: ./01-traductor-endosos/backend
+    restart: on-failure
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: development
+      DB_HOST: endorse-db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: endorse_db
+      JWT_SECRET: super-secret-dev-key-change-in-prod
+      CORS_ORIGIN: http://localhost:5173
+    depends_on:
+      endorse-db:
+        condition: service_healthy
+
+  endorse-frontend:
+    build: ./01-traductor-endosos/frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - endorse-backend
+
+  routes-backend:
+    build: ./02-rutas-optimas/backend
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      JWT_SECRET: super-secret-dev-key-change-in-prod
+      CORS_ORIGIN: http://localhost:5174
+
+  routes-frontend:
+    build: ./02-rutas-optimas/frontend
+    ports:
+      - "5174:80"
+    depends_on:
+      - routes-backend
+
+volumes:
+  endorse_pgdata:
