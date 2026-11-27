@@ -11,6 +11,7 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'endorse_db',
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
   synchronize: process.env.NODE_ENV !== 'production',
   logging: false,
   entities: [EndorseTemplate, TemplateDynamicField, TemplateEventApplied],

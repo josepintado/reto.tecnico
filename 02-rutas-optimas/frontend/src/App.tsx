@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
 const DEFAULT_INPUT = JSON.stringify(
   {
@@ -84,6 +84,7 @@ export default function App() {
     setIsAuthenticated(false);
     setOutputJson('');
     setError('');
+    window.location.href = '/';
   };
 
   const handleCalculate = async () => {
